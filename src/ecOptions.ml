@@ -53,6 +53,7 @@ and llm_option = {
   llmo_provers   : prv_options;
   llmo_lastgoals : bool;
   llmo_upto      : (int * int option) option;
+  llmo_premises  : bool;
 }
 
 and prv_options = {
@@ -374,7 +375,8 @@ let specs = {
       `Group "loader";
       `Group "provers";
       `Spec  ("lastgoals" , `Flag  , "Print last unproved goals on failure");
-      `Spec  ("upto"      , `String, "Compile up to LINE or LINE:COL and print goals")]);
+      `Spec  ("upto"      , `String, "Compile up to LINE or LINE:COL and print goals");
+      `Spec  ("premises"  , `Flag,   "Print all accessible lemmas/axioms after goal state (requires -upto)")]);
 
     ("cli", "Run EasyCrypt top-level", [
       `Group "loader";
@@ -581,7 +583,8 @@ let llm_options_of_values ini values input =
   { llmo_input     = input;
     llmo_provers   = prv_options_of_values ini values;
     llmo_lastgoals = get_flag "lastgoals" values;
-    llmo_upto      = parse_upto values; }
+    llmo_upto      = parse_upto values;
+    llmo_premises  = get_flag "premises" values; }
 
 (* -------------------------------------------------------------------- *)
 let parse getini argv =

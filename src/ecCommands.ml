@@ -1095,3 +1095,14 @@ let pp_all_goals () =
   end
 
   | _ -> []
+
+(* -------------------------------------------------------------------- *)
+let pp_accessible_lemmas (fmt : Format.formatter) =
+  let env = EcScope.env (current ()) in
+  let ax  = EcEnv.Ax.all
+              ~check:(fun _ ax ->
+                EcDecl.is_lemma ax.ax_kind ||
+                EcDecl.is_axiom ax.ax_kind)
+              env in
+  let ppe = EcPrinting.PPEnv.ofenv env in
+  EcPrinting.pp_by_theory ppe EcPrinting.pp_axiom fmt ax

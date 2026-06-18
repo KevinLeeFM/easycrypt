@@ -416,6 +416,7 @@ let main () =
       (*---*) docgen      : bool;
       (*---*) outdirp     : string option;
       (*---*) upto        : (int * int option) option;
+      (*---*) premises    : bool;
       mutable trace       : trace1 list option;
     }
 
@@ -495,6 +496,7 @@ let main () =
         ; docgen      = false
         ; outdirp     = None
         ; upto        = None
+        ; premises    = false
         ; trace       = None }
 
     end
@@ -531,6 +533,7 @@ let main () =
         ; docgen      = false
         ; outdirp     = None
         ; upto        = None
+        ; premises    = false
         ; trace       = trace0 }
 
       end
@@ -560,6 +563,7 @@ let main () =
         ; docgen      = false
         ; outdirp     = None
         ; upto        = llmopts.llmo_upto
+        ; premises    = llmopts.llmo_premises
         ; trace       = None }
 
       end
@@ -605,10 +609,19 @@ let main () =
         ; docgen      = true
         ; outdirp     = docopts.doco_outdirp
         ; upto        = None
+        ; premises    = false
         ; trace       = None }
       end
 
   in
+
+  (* Validate: -premises requires -upto *)
+  if state.premises && Option.is_none state.upto then begin
+    Format.eprintf
+      "easycrypt llm: -premises requires -upto; \
+       please supply -upto LINE or -upto LINE:COL@.";
+    exit 1
+  end;
 
   (match state.input with
    | Some input -> EcCommands.addidir (Filename.dirname input)
@@ -785,6 +798,11 @@ let main () =
                    if past_upto loc then begin
                      T.finalize terminal;
                      EcCommands.pp_current_goal_or_noproof ~all:true Format.std_formatter;
+                     if state.premises then begin
+                       Printf.printf "(* --- premises --- *)\n";
+                       EcCommands.pp_accessible_lemmas Format.std_formatter;
+                       Format.pp_print_flush Format.std_formatter ()
+                     end;
                      exit 0
                    end;
 
